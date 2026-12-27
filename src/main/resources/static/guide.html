@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NCA0NCI+PHJlY3Qgd2lkdGg9IjQ0IiBoZWlnaHQ9IjQ0IiByeD0iMTMiIGZpbGw9IiMxMjY5NTIiLz48cGF0aCBkPSJNNyAxM3E4LTEgMTMgNHYxOHEtNC01LTEzLTV6bTMwIDBxLTgtMS0xMyA0djE4cTQtNSAxMy01eiIgZmlsbD0iI2YzZjZkYyIvPjxjaXJjbGUgY3g9IjIyIiBjeT0iMTAiIHI9IjQuMiIgZmlsbD0iI2ZmYmQ2YiIvPjwvc3ZnPgo=">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#154e41">
+<title>拾座 · Day 1 自习室座位预约系统学习手册</title>
+<style>
+:root{--paper:#f8f8f2;--text:#192f2b;--muted:#566c64;--green:#154e41;--lime:#dbece1;--line:#d7e1d9;--orange:#b45125;--warm:#f9ecdc;--mono:Consolas,"SFMono-Regular","Liberation Mono",monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:var(--paper);font:16px/1.8 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;color:var(--text);overflow-wrap:anywhere}
+a{color:var(--green);text-underline-offset:4px}
+button,.button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--green);color:#fff;background:var(--green);font:inherit;font-size:14px;font-weight:600;cursor:pointer;border-radius:10px;padding:8px 16px;text-decoration:none;line-height:1.6}
+button:hover,.button:hover{filter:brightness(1.16)}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #dc743d;outline-offset:4px}
+.plain{color:var(--green);background:transparent;border:1px solid #bdcdc3}
+.plain:hover{background:#edf4ec}
+button:disabled{cursor:default;opacity:.6}
+.wrap{max-width:1190px;padding:0 44px;margin:auto}
+.mast{position:sticky;top:0;z-index:4;border-bottom:1px solid var(--line);background:rgba(248,248,242,.97)}
+.bar,.group,.brand,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bar,.line{justify-content:space-between}
+.bar{min-height:72px;padding-top:10px;padding-bottom:10px}
+.brand{font-size:23px;font-weight:800;color:var(--green);text-decoration:none;letter-spacing:.05em}
+.brand small{font-size:14px;line-height:1.35;font-weight:500;color:var(--muted);padding-left:14px;border-left:1px solid #b5c8bc}
+.brand svg{width:36px;height:36px}
+.hero{display:flex;align-items:center;gap:25px;justify-content:space-between;border-bottom:1px solid var(--line);padding:46px 0 40px}
+.kicker,.eyebrow,.num{font:700 13px/1.6 var(--mono);letter-spacing:.1em;color:var(--orange)}
+.kicker{display:flex;align-items:center;gap:12px;font-size:14px}
+.kicker:before{content:"";width:32px;height:2px;background:currentColor}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(29px,3.65vw,48px);letter-spacing:-.035em;line-height:1.3;margin:12px 0 14px;color:var(--green);font-weight:800}
+.hero p{font-size:17px;line-height:1.85;color:var(--muted)}
+.desk{flex:none;width:30%;max-width:300px;height:auto}
+.grid{display:grid;grid-template-columns:196px minmax(0,1fr);gap:clamp(35px,6vw,94px);margin:36px auto 60px}
+nav{position:sticky;top:98px;align-self:start}
+nav>a{padding:7px 12px;display:block;text-decoration:none;border-radius:7px;font-size:15px;color:var(--muted)}
+nav>a:hover{background:#ecf1e9}
+nav a.active{color:var(--green);font-weight:bold;background:var(--lime)}
+nav .num{font-size:12px;letter-spacing:.04em;margin-right:12px;display:inline-block;min-width:18px}
+nav .eyebrow{margin:5px 12px 16px;color:var(--muted)}
+nav p{font-size:13px;color:var(--muted);padding:15px 12px 0;margin:17px 0 0;border-top:1px solid var(--line)}
+main{min-width:0}
+section{margin-bottom:44px;padding-bottom:42px;border-bottom:1px solid var(--line)}
+section:last-child{padding-bottom:0;margin-bottom:0;border:0}
+h2{color:var(--green);font-size:clamp(23px,2.3vw,30px);line-height:1.4;letter-spacing:-.02em;margin:5px 0 18px}
+h3{font-size:18px;line-height:1.55;margin:26px 0 10px;color:var(--green)}
+section p+p{margin-top:12px}
+.sub{font-size:14px;color:var(--muted);line-height:1.75}
+.callout{margin-top:20px;padding:18px 21px;background:var(--lime);border-left:3px solid var(--green);border-radius:0 12px 12px 0}
+.warm{background:var(--warm);border-color:var(--orange)}
+.callout p+p{margin-top:5px}
+.callout h3{margin-top:0}
+.steps{list-style:none;counter-reset:n;padding:0;margin:20px 0 0}
+.steps li{position:relative;padding:0 0 14px 40px;counter-increment:n}
+.steps li:before{content:counter(n);position:absolute;top:2px;left:0;width:25px;background:#e0ebe1;border-radius:50%;font:700 14px/25px var(--mono);text-align:center;color:var(--green)}
+.steps li:last-child{padding-bottom:0}
+strong{color:var(--green)}
+code{font:95%/1.65 var(--mono);padding:2px 5px;background:#e7eee6;border-radius:4px;color:#124d41}
+pre{position:relative;font:14px/1.75 var(--mono);margin:12px 0 16px;border-radius:12px;background:#153e35;color:#f7f9ef;padding:18px 20px;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2}
+pre code{font:inherit;color:inherit;background:none;padding:0}
+.copy{border:0;color:var(--green);padding:3px 7px;text-decoration:underline;text-underline-offset:4px;background:transparent;font-size:13px}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:15px;line-height:1.7}
+th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:14px;background:#eaf0e8}
+td:first-child{color:var(--green);font-weight:bold}
+td code{font-size:14px}
+th:first-child{border-radius:9px 0 0}
+th:last-child{border-radius:0 9px 0 0}
+.stack td:first-child,.route td:first-child,.status td:first-child{white-space:nowrap}
+.api,.race{border:1px solid #cfdfd3;background:#fffefa;border-radius:16px;padding:21px 23px;margin:20px 0}
+.api h3,.race h3{margin:0}
+.api pre{font-size:14px}
+.api .group{margin-top:16px;gap:10px}
+.api .sub{margin-top:12px}
+.api a:not(.button){font-size:14px;font-weight:600}
+.api [role=status]{color:var(--green);margin-top:10px}
+.api [role=status]:empty{display:none}
+.diagram{padding:18px 0;display:grid;grid-template-columns:auto 1fr auto 1fr auto;align-items:center;font-size:13px;color:var(--muted)}
+.diagram strong{display:block;padding:8px 12px;border-radius:8px;background:var(--lime);font:700 15px/1.6 var(--mono);text-align:center}
+.diagram strong+strong{margin-top:6px}
+.diagram .rel{text-align:center;position:relative;margin:0 8px;line-height:1.6}
+.rel:after{content:"";display:block;height:1px;background:#87a896;margin-top:4px}
+.race .group{margin-top:16px}
+#stage{background:#e8f0e9;color:var(--green);border-radius:9px;margin:16px 0 0;padding:14px 16px}
+#stage p{margin-top:5px}
+.badge{font:600 14px var(--mono);color:var(--orange)}
+.race .track{display:flex;gap:6px;margin-top:14px}
+.track i{flex:1;background:#dce7dd;height:5px;border-radius:9px}
+.track i.on{background:#d7713b}
+.paper-only{display:none}
+.cv{border:1px solid #c7dacb;padding:22px;background:white;border-radius:13px}
+.cv ul{margin:10px 0 0;padding-left:23px}
+.cv li+li{margin-top:9px}
+details{border-bottom:1px solid var(--line)}
+summary{position:relative;padding:16px 34px 16px 0;display:block;list-style:none;cursor:pointer;font-size:17px;font-weight:600;color:var(--green)}
+summary::-webkit-details-marker{display:none}
+summary:after{position:absolute;content:"+";right:5px;top:14px;color:var(--orange);font:24px/1.5 var(--mono)}
+details[open] summary:after{content:"−"}
+details p{padding:0 20px 17px 0;color:#3c564e}
+details[open] summary{padding-bottom:8px}
+footer{border-top:1px solid var(--line);padding:18px 0 25px;color:var(--muted);font-size:14px}
+@media(max-width:940px){
+  .wrap{padding-left:25px;padding-right:25px}.grid{display:block;margin-top:20px}
+  nav{position:static;display:flex;flex-wrap:wrap;gap:3px 4px;margin-bottom:32px}
+  nav .eyebrow,nav p{display:none}nav>a{padding:5px 8px;font-size:14px}nav .num{margin-right:5px}
+  .hero{padding:30px 0}.desk{width:25%}
+}
+@media(max-width:650px){
+  .wrap{padding-left:18px;padding-right:18px}
+  .bar{min-height:61px;gap:8px}.bar .group{gap:6px}
+  .brand{font-size:19px;gap:8px}.brand svg{width:30px;height:30px}
+  .desk,.brand small{display:none}.bar button,.bar .button{padding:6px 10px;font-size:13px}
+  .hero p{font-size:15px}h1{margin:10px 0}body{font-size:15px}.grid{margin-bottom:35px}
+  section{margin-bottom:32px;padding-bottom:30px}
+  nav{gap:2px}nav>a{padding:4px 6px;font-size:13px}
+  th,td{padding:9px 6px;font-size:13px}td code{font-size:12px;padding:0 2px}
+  .stack td:first-child{white-space:normal;width:30%}
+  .schema,.schema tbody,.schema tr,.schema td{display:block}
+  .schema thead{display:none}.schema tr{padding:10px 0;border-bottom:1px solid var(--line)}.schema td{padding:2px 0;border:0}
+  .api,.race,.cv{padding:16px}.callout{padding:14px}.api pre,pre{font-size:13px;padding:13px}
+  .steps li{padding-left:33px}.diagram{font-size:11px}.diagram strong{font-size:12px;padding:7px 4px}
+  .diagram .rel{margin:0 4px}.rel:after{margin:0}.route td:first-child{font-size:12px}
+  summary{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@page{size:A4;margin:12mm 14mm}
+@media print{
+  :root{--text:#101a16;--muted:#36463f;--green:#154e41;--line:#aabaae}
+  body{font-size:9.5pt;background:white;line-height:1.5}
+  .grid{display:block;margin:16px 0}.wrap{max-width:none;padding:0}
+  nav,.mast,footer,.desk,.group,button,.button,.copy,.no-print,.race,[role=status]{display:none!important}
+  .paper-only{display:block}
+  .hero{padding:0 0 10px}.hero p{font-size:10pt}h1{font-size:24pt;margin:4px 0}
+  h2{font-size:16pt;margin:0 0 8px}h3{font-size:12pt;margin:10px 0 6px}
+  section{margin-bottom:12px;padding-bottom:10px}.eyebrow,.kicker{font-size:9pt}
+  .api,.cv,.callout{margin:7px 0;padding:8px 10px;border:1px solid #abbab0;border-radius:5px}
+  .api pre,pre{color:#132c25;border:1px solid #cad6cc;padding:7px 10px;font-size:9pt;margin:8px 0;line-height:1.5;background:#fff}
+  code{padding:0;background:transparent}.sub,.api .sub{font-size:8.8pt;line-height:1.45}
+  table{margin:8px 0}th,td,td code{font-size:9pt;line-height:1.45;padding:4px 5px}
+  .diagram{padding:5px 0}.diagram strong{font-size:10pt;border:1px solid #becdc3;padding:4px 8px}
+  .steps{margin-top:7px}.steps li{padding:0 0 5px 27px}.steps li:before{font-size:9pt;line-height:16px;width:16px}
+  details,pre,tr,.steps li,.callout,.cv,.diagram,.api,p{break-inside:avoid}
+  h2,h3,.eyebrow,.line,summary{break-after:avoid}
+  summary,details[open] summary{font-size:10.5pt;padding:8px 0 3px}summary:after{content:none!important}
+  details p{padding:0 0 7px}details::details-content{content-visibility:visible}
+  #s1 p,#s2 p,#s3 p,#s4 p{line-height:1.45}
+  #s3,#s5,#s6,#s8{break-before:page}
+}
+</style>
+</head>
+<body id="top">
+<header class="mast">
+  <div class="bar wrap">
+    <a class="brand" href="#top" aria-label="拾座学习手册，返回顶部">
+      <svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="13" fill="#126952"/><path d="M7 13q8-1 13 4v18q-4-5-13-5zm30 0q-8-1-13 4v18q4-5 13-5z" fill="#f3f6dc"/><circle cx="22" cy="10" r="4.2" fill="#ffbd6b"/></svg>
+      拾座 <small>项目学习手册</small>
+    </a>
+    <div class="group">
+      <button class="plain" id="print" type="button">打印手册</button>
+      <a class="button" id="back" href="./index.html">返回选座 <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</header>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <div class="kicker">DAY 01 &nbsp; / &nbsp; JAVA · FULL STACK</div>
+      <h1>自习室座位预约系统</h1>
+      <p>如果两名同学同时点击同一个座位，谁能约到？<br>沿着一次预约请求，读懂从 Vue 页面到数据库事务的全过程。</p>
+    </div>
+    <svg class="desk" viewBox="0 0 308 183" fill="none" aria-hidden="true">
+      <circle cx="197" cy="83" r="75" fill="#e3ecdf"/><circle cx="119" cy="56" r="35" fill="#f9d3ad"/>
+      <g stroke="#1a5646" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 146H299M45 146L67 81H259L283 146M65 146V162M262 146V162"/>
+        <path d="M111 117L131 77Q149 72 171 85Q193 75 216 81L237 122Q199 116 170 129Q148 117 111 117Z" fill="#fffdf5"/>
+        <path d="M170 127L171 85M135 89Q149 88 161 95M130 99Q144 98 156 105M184 94L210 91M188 103L214 100" stroke-width="2"/>
+        <path d="M85 90L61 46L105 23M76 91H102M53 46A8 8 0 1 0 69 46A8 8 0 1 0 53 46Z" fill="#f8f8f2"/>
+        <path d="M98 41Q88 27 104 19Q119 11 125 29L139 39L100 57Z" fill="#ee9456"/><path d="M110 64L113 71M138 52L145 58M124 59L128 65" stroke="#bc562a" stroke-width="2"/>
+        <path d="M228 71H253L250 99H231Z" fill="#f9d3ad"/><path d="M253 76Q269 75 260 88Q257 91 252 91M234 61Q230 56 234 52M244 60Q240 55 245 49" stroke-width="2"/>
+        <path d="M81 124L118 139L109 139L79 129Z" fill="#ee9456"/>
+      </g>
+    </svg>
+  </div>
+  <div class="grid">
+    <nav aria-label="手册目录">
+      <div class="eyebrow">CONTENTS / 目录</div>
+      <a href="#s1" class="active"><span class="num">01</span>项目介绍</a>
+      <a href="#s2"><span class="num">02</span>技术选型与接口</a>
+      <a href="#s3"><span class="num">03</span>业务流程</a>
+      <a href="#s4"><span class="num">04</span>数据库设计</a>
+      <a href="#s5"><span class="num">05</span>开发与部署</a>
+      <a href="#s6"><span class="num">06</span>并发与排错</a>
+      <a href="#s7"><span class="num">07</span>简历写法</a>
+      <a href="#s8"><span class="num">08</span>面试模拟</a>
+      <a href="#week"><span class="num">→</span>七天学习路线</a>
+      <p>南昌大学 · 软件工程<br>2027 届求职练习<br>校园模拟项目</p>
+    </nav>
+    <main>
+      <section id="s1">
+        <div class="eyebrow">01 / 项目介绍</div>
+        <h2>先用两个账号约一次座</h2>
+        <p>考试周去图书馆，最怕带着电脑跑到自习室，才发现靠窗、有电源的座位都被占了。拾座把 3 间模拟自习室的 72 个座位放到同一套预约系统里，学生能提前选座，改变计划时也能把座位让给别人。</p>
+        <aside class="callout" id="quick">
+          <h3>从桌面开始</h3>
+          <p>双击 <strong>01 启动拾座.cmd</strong>，等浏览器打开选座页。点“登录 / 注册”，选择“使用演示账号一键体验”，也可以手动输入账号 <code>student</code> 和密码 <code>Study2027</code>。用完后双击 <strong>03 停止服务.cmd</strong>。</p>
+          <p class="sub">手册可以离线阅读。页面中的预约和占用数据仅用于本机教学，不会向学校提交预约。</p>
+        </aside>
+        <ol class="steps">
+          <li><strong>找空座。</strong>在普通浏览器窗口登录演示账号，选明天上午，记下一个空座编号。先不要提交。</li>
+          <li><strong>制造竞争。</strong>用隐私窗口打开同一个选座网址，注册另一个测试账号，选相同日期、时段和座位。让第一个窗口先提交，再从第二个窗口尝试预约。</li>
+          <li><strong>验证结果。</strong>第二个窗口应看到座位已被占用，或在提交时收到冲突提示。第一个窗口在“我的预约”中取消，第二个窗口刷新后再预约，应能成功。练习结束后可取消这条预约。</li>
+        </ol>
+        <p class="sub" style="margin-top:14px">普通窗口里的两个标签页会共用登录状态。上面的操作验证过期页面如何处理冲突，真正的并发测试见第 6 节。</p>
+      </section>
+      <section id="s2">
+        <div class="eyebrow">02 / 技术选型与接口</div>
+        <h2>从一张座位图追到一条查询</h2>
+        <table class="stack">
+          <thead><tr><th>技术</th><th>它在这个项目里做什么</th></tr></thead>
+          <tbody>
+            <tr><td>Vue 3</td><td>让日期、时段和选中的座位驱动页面更新。脚本随项目提供，无需单独启动前端服务。</td></tr>
+            <tr><td>Spring Boot</td><td>同一进程提供静态页面与 JSON 接口，用会话识别当前学生，方便在本机演示。</td></tr>
+            <tr><td>Spring JDBC</td><td>直接写出关联查询与加锁语句。把创建预约和写入占用放进同一个事务。</td></tr>
+            <tr><td>MySQL / H2</td><td>用唯一约束处理并发写入。桌面版使用 MySQL 8.4，源码默认用 H2 文件库做独立练习，两个库的数据相互独立。</td></tr>
+          </tbody>
+        </table>
+        <div class="api">
+          <div class="line"><h3>今日实战 · GET /api/seats</h3><button type="button" class="copy" data-copy="curl">复制命令</button></div>
+          <p style="margin-top:8px">无需登录。服务启动后，打开 PowerShell，执行下面这条命令，检查返回数组的长度和第一条记录。</p>
+          <pre><code id="curl">$seats = Invoke-RestMethod 'http://127.0.0.1:18270/api/seats'
+$seats.Count
+$seats[0] | ConvertTo-Json</code></pre>
+          <div class="group no-print">
+            <button type="button" id="runApi">读取本机座位</button>
+            <a id="raw" href="/api/seats" target="_blank" rel="noopener">查看原始 JSON ↗</a>
+          </div>
+          <p role="status" id="apiStatus" aria-live="polite"></p>
+          <pre id="response" hidden></pre>
+          <p class="sub" id="apiNote">不传参数时，默认查今天首个尚未结束的时段。今天全部结束后查明天上午。若要指定时段，使用 <code id="sampleUrl">/api/seats?date=YYYY-MM-DD&amp;slot=1</code>。</p>
+        </div>
+        <p><strong>验收标准</strong>　默认样例库共返回 72 条记录。<code>id</code> 是预约用的主键，<code>code</code> 是页面编号，<code>room</code> 是房间。<code>power</code> 和 <code>window</code> 表示电源和窗位，<code>status</code> 区分空闲 <code>FREE</code>、他人已约 <code>TAKEN</code>、本人已约 <code>MINE</code> 及停用 <code>DISABLED</code>。只展示状态，不返回其他学生的身份。</p>
+      </section>
+      <section id="s3">
+        <div class="eyebrow">03 / 业务流程</div>
+        <h2>为什么查到空位，提交时还可能失败？</h2>
+        <p>座位图只反映查询那一刻的结果。在学生看图、选择、确认的几秒里，其他人可能已经完成了预约。浏览器提交时，后端必须重新检查业务规则，再由数据库决定能否写入。</p>
+        <table class="schema">
+          <thead><tr><th>用户操作</th><th>调用的接口</th><th>后端如何处理</th></tr></thead>
+          <tbody>
+            <tr><td>打开页面</td><td><code>GET /api/config</code></td><td>返回北京时间对应的日期、三个时段、当前用户和数据库类型。</td></tr>
+            <tr><td>注册或登录</td><td><code>POST /api/auth/register</code><br><code>POST /api/auth/login</code></td><td>注册传 username、nickname、password。登录只传账号和密码，成功后由会话记录当前用户。</td></tr>
+            <tr><td>选日期和时段</td><td><code>GET /api/seats</code></td><td>按 date 和 slot 关联座位与占用记录，展示当前用户可见的状态。</td></tr>
+            <tr><td>确认预约</td><td><code>POST /api/bookings</code></td><td>提交 JSON 中的 seatId、date、slot。成功返回 201 和预约对象，冲突返回 409。</td></tr>
+            <tr><td>查看记录</td><td><code>GET /api/bookings</code></td><td>只查询本人预约，区分有效、已取消、已结束。</td></tr>
+            <tr><td>取消预约</td><td><code>DELETE /api/bookings/{id}</code></td><td>传预约 ID，校验本人和时段后释放占用。成功返回 204，无响应正文。</td></tr>
+            <tr><td>退出</td><td><code>POST /api/auth/logout</code></td><td>让当前会话失效，保留账号和预约记录。</td></tr>
+          </tbody>
+        </table>
+        <aside class="callout warm"><p><strong>预约规则</strong>　含今天在内共 7 天。时段 1 为 08:00–12:00，时段 2 为 14:00–18:00，时段 3 为 18:30–22:30。只要时段还没结束就能预约或取消。同一天的同一时段，每人最多占一个座位。</p></aside>
+      </section>
+      <section id="s4">
+        <div class="eyebrow">04 / 数据库设计</div>
+        <h2>取消后保留记录，也让座位重新可约</h2>
+        <p>把“曾经发生过的预约”和“仍未取消的占用”分开保存。一个学生或一个座位都能对应多条预约。每条预约至多有一条占用记录。</p>
+        <div class="diagram" aria-label="用户和座位各与预约一对多，预约与占用一对零或一">
+          <div><strong>app_user</strong><strong>seat</strong></div><span class="rel">1 对多</span><strong>booking</strong><span class="rel">1 对 0 或 1</span><strong>occupancy</strong>
+        </div>
+        <table class="schema">
+          <thead><tr><th>表名</th><th>关键字段与关联</th></tr></thead>
+          <tbody>
+            <tr><td>app_user</td><td><code>id</code> 主键，<code>username</code> 唯一，另存昵称、BCrypt 密码摘要与创建时间。</td></tr>
+            <tr><td>seat</td><td><code>id</code> 主键，<code>code</code> 唯一。<code>room</code>、<code>has_power</code>、<code>by_window</code>、<code>enabled</code> 记录位置和设施。</td></tr>
+            <tr><td>booking</td><td><code>id</code> 主键。<code>user_id</code>、<code>seat_id</code> 分别引用用户与座位。另存日期、时段、创建时间和可为空的 <code>cancelled_at</code>。</td></tr>
+            <tr><td>occupancy</td><td><code>booking_id</code> 主键。它和用户、座位、日期、时段一起组成复合外键，必须与同一条预约完全匹配。</td></tr>
+          </tbody>
+        </table>
+        <h3>在 schema.sql 中找到这两条约束</h3>
+        <pre><code>CONSTRAINT uq_seat_slot UNIQUE (seat_id, booking_date, slot_id),
+CONSTRAINT uq_user_slot UNIQUE (user_id, booking_date, slot_id)</code></pre>
+        <p>第一条防止同座多订，第二条防止一人多座。取消时删除 <code>occupancy</code> 中的关联行，在 <code>booking</code> 里写入取消时间。自然结束的预约仍保留占用行，由日期和时段推导已结束状态，日期不同就不会影响第二天。</p>
+      </section>
+      <section id="s5">
+        <div class="eyebrow">05 / 开发与部署</div>
+        <h2>从源码重建一个独立练习环境</h2>
+        <p>直接体验用桌面启动文件即可。要跟着代码复现，请在项目的 <code>source</code> 目录打开 PowerShell，使用 JDK 17 或 21，并将 JAVA_HOME 指向 JDK。已附 Maven，首次构建需要联网下载依赖。</p>
+        <ol class="steps">
+          <li><strong>建工程。</strong>从 <code>pom.xml</code> 找到 Spring Web、JDBC、MySQL、H2、密码编码与测试依赖。入口在 <code>src/main/java/cn/studyseat/StudySeatApplication.java</code>。</li>
+          <li><strong>建表并准备数据。</strong>在 <code>src/main/resources</code> 查看 <code>application.properties</code> 和 <code>schema.sql</code>，再读 <code>DemoData.java</code>，理解 72 个座位从哪里来。</li>
+          <li><strong>做登录与查座。</strong>从 <code>AuthController</code> 追踪会话。给 <code>BookingController.seats</code> 打断点，沿 <code>StudySchedule.select</code> 跟到 <code>BookingService.seats</code>，观察日期和时段如何传给 SQL。</li>
+          <li><strong>写预约与取消。</strong>对比 <code>BookingService.create</code> 和 <code>cancel</code> 的事务边界，再看 <code>ApiErrors</code> 如何把失败转换成可读提示。</li>
+          <li><strong>连页面、跑测试。</strong>从 <code>src/main/resources/static/index.html</code> 追踪 <code>app.js</code> 里的 Vue 代码。浏览器按 F12 打开“网络”，观察切换日期和提交预约时的请求与响应。</li>
+        </ol>
+        <h3>读懂查座 SQL 的关键一行</h3>
+        <pre><code>SELECT s.id, s.code, s.room, s.has_power, s.by_window, s.enabled, o.user_id
+  FROM seat s
+  LEFT JOIN occupancy o ON o.seat_id = s.id AND o.booking_date = ? AND o.slot_id = ?
+ ORDER BY s.id</code></pre>
+        <p>两个问号依次绑定日期和时段。把这两个条件写在 <code>ON</code> 里，查不到占用行的座位仍会被保留，<code>o.user_id</code> 为空。若将它们移到 <code>WHERE</code>，没有占用记录的座位就会被过滤掉，座位图反而看不见空位。</p>
+        <div class="line" style="margin-top:20px"><strong>构建并启动一份独立副本</strong><button type="button" class="copy" data-copy="build">复制命令</button></div>
+        <pre><code id="build">&amp; "$env:JAVA_HOME\bin\java.exe" -version
+.\mvnw.cmd -version
+.\mvnw.cmd clean package
+if ($LASTEXITCODE -eq 0) { &amp; "$env:JAVA_HOME\bin\java.exe" -jar target/study-seat.jar --server.port=18271 }</code></pre>
+        <p>默认源码配置使用当前目录下的 <code>data/study-seat</code> H2 文件库。浏览器访问 <code>http://127.0.0.1:18271/</code>，完成第 1、2 节的验证。练习结束后在 PowerShell 按 <code>Ctrl+C</code> 停止这个副本。</p>
+        <aside class="callout">
+          <h3>切换到独立 MySQL 测试库</h3>
+          <p>提前建立空库和专用用户，仅授权该库建表、建立外键、查询和写入。在启动进程中设置 <code>SPRING_DATASOURCE_URL</code>、<code>SPRING_DATASOURCE_USERNAME</code> 和 <code>SPRING_DATASOURCE_PASSWORD</code>，密码留在本机，不提交到仓库。</p>
+          <p>例如连接地址可用 <code>jdbc:mysql://127.0.0.1:3306/study_seat</code>。重启后检查 <code>/api/config</code> 中的 <code>database</code>，重跑预约和取消流程。切换数据库不会迁移已有数据。</p>
+        </aside>
+        <p class="sub" style="margin-top:14px"><strong>部署边界</strong>　当前应用仅在本机提供服务，并限制请求来源。若计划公开部署，应另外配置域名与 HTTPS、收紧来源校验、启用安全 Cookie、使用独立凭据和备份策略，并在新库首次启动前设置 <code>APP_DEMO=false</code>。关闭演示开关不会自动删除原有账号。</p>
+      </section>
+      <section id="s6">
+        <div class="eyebrow">06 / 并发与排错</div>
+        <h2>两个请求都读到空位，结果如何？</h2>
+        <p>假设小林和小陈同时选了明天上午的 A03。单靠“先查询，再插入”，在两次查询与写入之间可能插进另一个请求。数据库唯一约束负责处理最后的冲突。</p>
+        <div class="race">
+          <div class="line"><h3>推演一次并发写入</h3><span class="badge" id="counter">01 / 05</span></div>
+          <p class="sub">教学模拟，假设小林先写入并成功提交。这个演示不会修改你的真实预约。</p>
+          <div class="track" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+          <div id="stage" aria-live="polite" aria-atomic="true"><strong id="stepTitle">双方都查到空位</strong><p id="stepText">两次查询都没有找到 A03 明天上午的占用行。这时谁都还没拿到座位。</p></div>
+          <div class="group"><button class="plain" type="button" id="prev" disabled>上一步</button><button type="button" id="next">下一步 →</button></div>
+        </div>
+        <p class="paper-only">两人都查到空位 → 各自写入预约历史 → 小林先占位并提交 → 小陈在占用唯一键上冲突，事务回滚并返回 409 → 小林取消后，小陈可以重新预约。</p>
+        <h3>用自动测试验证两种竞争</h3>
+        <p>打开 <code>src/test/java/cn/studyseat/StudySeatTests.java</code>，看 <code>CyclicBarrier</code> 如何让 8 个任务一起发起预约。H2 自动测试与 MySQL 8.4 实测都验证了 8 人抢同座、1 人抢 8 座。每组均有 1 个 201、7 个 409。MySQL 复测脚本在 <code>tools/race.mjs</code>，运行说明见源码 README。</p>
+        <div class="line" style="margin-top:12px"><strong>在 source 目录单独运行</strong><button type="button" data-copy="tests" class="copy">复制命令</button></div>
+        <pre><code id="tests">.\mvnw.cmd "-Dtest=StudySeatTests" test</code></pre>
+        <table class="status">
+          <thead><tr><th>现象</th><th>先检查什么</th></tr></thead>
+          <tbody>
+            <tr><td>400</td><td>核对日期是否仍在 7 天窗口内、slot 是否为 1–3，提交时该时段是否已结束。</td></tr>
+            <tr><td>401 / 403</td><td>401 检查登录信息或会话。403 检查页面和接口是否用同一主机、协议和端口，避免从本地 HTML 文件直接提交。</td></tr>
+            <tr><td>404</td><td>确认取消时传的是本人的预约 ID。不存在和属于他人的记录都会返回找不到。</td></tr>
+            <tr><td>409</td><td>先看错误消息和“我的预约”，再刷新座位。检查是否已被抢占、本人已有同一时段预约、座位停用或预约已取消。</td></tr>
+            <tr><td>连接失败</td><td>确认服务已启动，查看浏览器地址栏端口。用桌面版时默认是 18270，按本节上方命令单独启动的源码副本是 18271。</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section id="s7">
+        <div class="eyebrow">07 / 简历写法</div>
+        <h2>把技术选择写成可验证的结果</h2>
+        <p>按自己的实际参与程度改写。只运行过项目，可以写“复现并验证”。亲自实现过某个模块，再明确说明改动、验证方法与结果。</p>
+        <div class="line" style="margin:18px 0 8px"><strong>复现与学习版示例</strong><button type="button" class="copy" data-copy="resume">复制示例</button></div>
+        <div id="resume" class="cv">
+          <strong>拾座 · 自习室座位预约系统｜校园模拟项目</strong>
+          <ul>
+            <li>基于 Spring Boot、Spring JDBC 与 Vue 3 复现 3 间自习室、72 个座位的查询、预约与取消流程，按日期和固定时段展示座位状态。</li>
+            <li>通过双账号操作验证同一座位的冲突处理，追踪历史表与占用表的事务写入，解释取消后保留预约记录并释放座位的机制。</li>
+          </ul>
+        </div>
+        <aside class="callout warm"><p><strong>再做一项自己的改进</strong>　尝试为“只看空座”增加后端查询参数。保留不传参数时的完整返回，再补一条测试，验证启用筛选时不返回停用座和他人已约座位。面试时可以展示这次提交和测试前后的接口结果。</p></aside>
+        <p class="sub" style="margin-top:12px">并发正确性测试无法证明吞吐量。只有自己做过压测、记录环境和样本量，才写 QPS 或响应时间。项目使用模拟数据，请勿描述为学校正式上线系统。</p>
+      </section>
+      <section id="s8">
+        <div class="eyebrow">08 / 面试模拟</div>
+        <h2>先用自己的话回答，再展开核对</h2>
+        <div class="line"><p class="sub">每题先讲结论，再举例，最后说清限制。</p><button class="copy" id="expand" type="button">展开全部答案</button></div>
+        <details>
+          <summary>两个人同时提交，怎么保证最多只有一人成功？</summary>
+          <p>把预约拆成固定时段，在占用表给座位、日期、时段建立联合唯一约束。两个事务都尝试插入相同键时，先成功提交的一方留下占用，另一方因唯一键冲突回滚并收到 409。如果先写入的一方最终回滚，另一方仍可能成功。</p>
+        </details>
+        <details>
+          <summary>为什么不把唯一约束直接加在预约历史表？</summary>
+          <p>如果只约束座位、日期、时段，已经取消的历史行仍会挡住后来者。把占用独立出来，取消时只删占用，就能允许多次预约和取消，同时保留每次操作的记录。</p>
+        </details>
+        <details>
+          <summary>连续点两次取消，如何避免误删后来的预约？</summary>
+          <p>按预约 ID 查找并锁定本人记录，检查取消时间和时段。删除时绑定原预约 ID，不能只按座位号删除。并发的第二个取消请求在拿到锁后会发现该记录已取消，返回冲突，后来者的新预约不受影响。</p>
+        </details>
+        <details>
+          <summary>提交后网络超时，我能直接告诉用户预约失败吗？</summary>
+          <p>响应丢失时，数据库可能已经提交。先查询本人预约，核对日期、时段和座位。当前唯一约束可以防止同一时段重复占座。若需要多次请求返回同一个业务结果，可再设计请求幂等键和结果查询机制。</p>
+        </details>
+        <details>
+          <summary>如果改为任意起止时间，现有唯一约束还够吗？</summary>
+          <p>例如 09:00–11:00 与 10:00–12:00 起点不同，但有一小时重叠。可以先限定为每 30 分钟一个时间片，同一预约在一个事务内写入覆盖的全部时间片，任一冲突就全部回滚。这样需调整当前每条预约最多一条占用的表结构。</p>
+        </details>
+      </section>
+      <section id="week">
+        <div class="eyebrow">NEXT / 学习路线</div>
+        <h2>七天，从数据库约束到 AI 问答</h2>
+        <p class="sub">以下是练习建议，本手册和可运行项目对应第 1 天。</p>
+        <table class="route">
+          <thead><tr><th>进度</th><th>练习项目</th><th>要能解释的问题</th></tr></thead>
+          <tbody>
+            <tr><td>Day 1</td><td>自习室座位预约系统</td><td>联合唯一约束如何避免重复预约？</td></tr>
+            <tr><td>Day 2</td><td>外卖管理系统</td><td>哪些角色可以推进订单状态？</td></tr>
+            <tr><td>Day 3</td><td>电商秒杀系统</td><td>Redis 预扣库存后，订单失败如何补回？</td></tr>
+            <tr><td>Day 4</td><td>即时聊天系统</td><td>WebSocket 重连时如何补齐漏收消息？</td></tr>
+            <tr><td>Day 5</td><td>短链接生成系统</td><td>短码碰撞和缓存失效如何处理？</td></tr>
+            <tr><td>Day 6</td><td>企业网盘系统</td><td>文件分片上传后如何断点续传？</td></tr>
+            <tr><td>Day 7</td><td>AI 知识库问答系统</td><td>RAG 向量检索没命中文档怎么办？</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+</div>
+<footer><div class="line wrap"><span>拾座 · 南昌大学自习室座位预约系统模拟项目</span><a href="#top">回到顶部 ↑</a></div></footer>
+<script>
+(() => {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const local = location.protocol === 'file:';
+  const origin = local ? 'http://127.0.0.1:18270' : location.origin;
+  const address = origin + '/api/seats';
+  const tomorrow = new Date(Date.now() + (24 + 8) * 3600000).toISOString().slice(0,10);
+  byId('sampleUrl').textContent = '/api/seats?date=' + tomorrow + '&slot=1';
+  byId('curl').textContent = byId('curl').textContent.replace('http://127.0.0.1:18270', origin);
+  byId('raw').href = address;
+  if (local) {
+    byId('back').href = '#quick';
+    byId('back').textContent = '从桌面启动 ↓';
+    byId('runApi').textContent = '打开在线练习 ↗';
+    byId('apiStatus').textContent = '请先从桌面启动拾座，再打开在线练习读取座位。';
+  }
+  byId('runApi').addEventListener('click', async () => {
+    if (local) {
+      window.open(origin + '/guide.html#s2', '_blank', 'noopener');
+      return;
+    }
+    const button = byId('runApi'), output = byId('response'), status = byId('apiStatus');
+    button.disabled = true;
+    output.hidden = true;
+    status.textContent = '正在读取本机数据…';
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 6000);
+    try {
+      const res = await fetch('/api/seats', {cache:'no-store',signal:controller.signal});
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const rows = await res.json();
+      if (!Array.isArray(rows)) throw new Error('响应格式有误');
+      const free = rows.filter(row => row.status === 'FREE').length;
+      status.textContent = 'HTTP ' + res.status + '　共 ' + rows.length + ' 个座位，' + free + ' 个空闲。' + (rows.length ? '下方显示第一条记录。' : '');
+      output.textContent = rows.length ? JSON.stringify(rows[0], null, 2) : '[]';
+      output.hidden = false;
+      button.textContent = '重新读取';
+    } catch (e) {
+      status.textContent = '读取失败，请确认本机服务仍在运行，刷新后重试。';
+    } finally {
+      clearTimeout(timer);
+      button.disabled = false;
+    }
+  });
+  document.querySelectorAll('[data-copy]').forEach(button => {
+    const initial = button.textContent;
+    button.addEventListener('click', async () => {
+      const block = byId(button.dataset.copy);
+      try {
+        await navigator.clipboard.writeText(block.innerText.trim());
+        button.textContent = '已复制';
+      } catch (e) {
+        const range = document.createRange();
+        range.selectNodeContents(block);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        button.textContent = '已选中，按 Ctrl+C';
+      }
+      setTimeout(() => { button.textContent = initial; }, 2000);
+    });
+  });
+  const sequence = [
+    [byId('stepTitle').textContent,byId('stepText').textContent],
+    ['双方各自写入预约历史','小林和小陈分别开启事务，先写入 booking，得到两个不同的预约 ID。此时两笔写入都还没提交。'],
+    ['小林先写入占用','小林先向 occupancy 插入 A03 的占用。小陈也尝试写入同一座位、日期、时段组合，需要等待小林的事务结束。'],
+    ['小林成功，小陈回滚','小林提交后返回 201。小陈触发 uq_seat_slot 唯一约束，整个事务回滚，连同刚才写入的历史一起撤销，接口返回 409。'],
+    ['取消后，座位重新开放','小林取消预约时锁定原记录，删除对应占用，写入取消时间并提交。小陈刷新后可重新发起预约，系统仍保留小林的取消记录。']
+  ];
+  let stage = 0;
+  function showStage(n) {
+    stage = n;
+    byId('stepTitle').textContent = sequence[n][0];
+    byId('stepText').textContent = sequence[n][1];
+    byId('counter').textContent = '0' + (n + 1) + ' / 05';
+    byId('prev').disabled = n === 0;
+    byId('next').textContent = n === sequence.length - 1 ? '重新演示' : '下一步 →';
+    document.querySelectorAll('.track i').forEach((el,i) => el.classList.toggle('on', i <= n));
+  }
+  byId('prev').addEventListener('click', () => showStage(Math.max(stage - 1, 0)));
+  byId('next').addEventListener('click', () => showStage((stage + 1) % sequence.length));
+  const answers = [...document.querySelectorAll('details')];
+  const allOpen = () => answers.every(item => item.open);
+  const updateExpand = () => { byId('expand').textContent = allOpen() ? '收起全部答案' : '展开全部答案'; };
+  answers.forEach(item => item.addEventListener('toggle', updateExpand));
+  byId('expand').addEventListener('click', () => {
+    const open = !allOpen();
+    answers.forEach(item => { item.open = open; });
+  });
+  let beforePrint;
+  addEventListener('beforeprint', () => {
+    if (!beforePrint) beforePrint = answers.map(item => item.open);
+    answers.forEach(item => { item.open = true; });
+  });
+  addEventListener('afterprint', () => {
+    if (beforePrint) answers.forEach((item,i) => { item.open = beforePrint[i]; });
+    beforePrint = null;
+  });
+  byId('print').addEventListener('click', () => window.print());
+  const links = [...document.querySelectorAll('nav>a')], sections = links.map(a => byId(a.hash.slice(1)));
+  function updateNav() {
+    let active = 0;
+    sections.forEach((section, i) => { if (section.getBoundingClientRect().top <= 130) active = i; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) active = links.length - 1;
+    links.forEach((link,i) => {
+      link.classList.toggle('active', i === active);
+      if (i === active) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  }
+  addEventListener('scroll', updateNav, {passive:true});
+  addEventListener('resize', updateNav);
+  updateNav();
+})();
+</script>
+</body>
+</html>
+
+

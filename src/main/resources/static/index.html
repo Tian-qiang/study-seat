@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>拾座 · 自习室座位预约</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+<script src="vue.js" defer></script><script src="app.js" defer></script>
+</head>
+<body>
+<div id="app" v-cloak @keydown.esc="closeDialog">
+<header><div class="wrap top">
+  <a class="logo" href="./"><img width="38" height="38" src="logo.svg" alt="">拾座</a>
+  <nav>
+    <button :class="{on:page==='seats'}" @click="openHome">座位预约</button>
+    <button :class="{on:page==='mine'}" @click="openMine">我的预约</button>
+    <a href="guide.html" target="_blank" rel="noopener">学习手册 <ico name="arrowUp"></ico></a>
+  </nav>
+  <button v-if="!user" class="login" @click="openLogin('none')"><ico name="person"></ico>登录 / 注册</button>
+  <button v-else class="profile" @click="show('profile')"><i>{{user.nickname.slice(0,1)}}</i><span>{{user.nickname}}</span><ico name="down"></ico></button>
+</div></header>
+<main class="wrap">
+  <section class="banner">
+    <div class="place"><ico name="pin"></ico>南昌大学<span>·</span>前湖校区</div>
+    <h1>{{page==='seats'?'自习室座位预约':'我的预约'}}</h1>
+    <p>{{page==='seats'?'每日开放 3 个时段　｜　可预约未来 7 天（含今天）':'查看自习安排，及时释放不再使用的座位。'}}</p>
+  </section>
+  <div v-if="error" class="alert" role="alert">{{error}} <button @click="retry">重新加载</button></div>
+  <div v-if="!cfg&&!error" class="loading">正在读取开放时段…</div>
+  <div v-if="cfg&&page==='seats'" class="dashboard">
+    <section class="panel floor">
+      <div class="floor-head">
+        <div class="zones" aria-label="自习区域">
+          <button v-for="(name,k) in rooms" :key="k" :aria-pressed="room===k" @click="setRoom(k)">{{k}} 区<span>{{name}}</span></button>
+        </div>
+        <div class="filters">
+          <label><input type="checkbox" v-model="byWindow" @change="clearInvalid">靠窗</label>
+          <label><input type="checkbox" v-model="withPower" @change="clearInvalid">有电源</label>
+          <button aria-label="刷新座位" class="round" title="刷新座位状态" @click="refresh(true)" :disabled="loading"><ico name="refresh"></ico></button>
+        </div>
+      </div>
+      <div class="line">
+        <div class="count"><b>{{available}}</b> {{byWindow||withPower?'个符合条件的空座':'个空座'}}<small> / {{zoneSeats.length}} 座</small></div>
+        <div class="legend"><span><i></i>可选</span><span><i class="chosen"></i>已选</span><span><i class="taken"></i>已约</span><span><i class="mine"></i>我的</span><span><i class="disabled"></i>维护</span></div>
+      </div>
+      <div class="map" :class="{waiting:loading}" :aria-busy="loading">
+        <div class="window"><span></span><ico name="window"></ico>窗 边<span></span></div>
+        <div class="chairs">
+          <button v-for="s in zoneSeats" type="button" :key="s.id" :disabled="loading||!canClick(s)" :title="describe(s)" :aria-label="describe(s)" :aria-pressed="selected===s.id" @click="pick(s)"
+            :class="['seat',s.status.toLowerCase(),{chosen:selected===s.id,off:s.status==='FREE'&&!match(s)}]">
+            {{s.code}}<ico v-if="s.power&&s.status!=='DISABLED'" name="zap"></ico><ico v-if="s.status==='DISABLED'" name="tool"></ico>
+          </button>
+        </div>
+        <div class="door"><ico name="door"></ico>出入口</div>
+      </div>
+      <div class="hint"><span><ico name="zap"></ico>座位配有电源</span><span v-if="mineHere">本时段已预约 {{mineHere.code}}，<button class="link" @click="openMine">查看预约</button></span><span v-else>{{available===0&&!loading?'暂无符合条件的空座，请更换区域或时间':'每人每个时段限约 1 个座位'}}</span></div>
+    </section>
+    <aside class="panel side">
+      <div class="times">
+        <div class="side-h"><h2><ico name="calendar"></ico>预约日期</h2><span>{{date.slice(0,4)}} 年 {{Number(date.slice(5,7))}} 月</span></div>
+        <div class="days">
+          <button v-for="(d,i) in week" :key="d.iso" :class="{active:date===d.iso}" :aria-pressed="date===d.iso" :disabled="!i&&cfg.slots.every(s=>s.ended)" :title="d.iso" @click="setDate(d.iso)">
+            {{i===0?'今天':i===1?'明天':d.name}}<strong>{{d.n}}</strong>
+          </button>
+        </div>
+        <h2><ico name="time"></ico>预约时段</h2>
+        <div class="slots">
+          <button v-for="s in cfg.slots" :key="s.id" :class="{active:slot===s.id}" :disabled="date===cfg.today&&s.ended" :aria-pressed="slot===s.id" @click="setSlot(s.id)">
+            <strong>{{s.label}}</strong>{{s.start}}–{{s.end}}<small v-if="date===cfg.today&&s.ended">已结束</small>
+          </button>
+        </div>
+      </div>
+      <div class="summary" :class="{floating:picked}">
+        <div class="side-h"><h2><ico name="seat"></ico>所选座位</h2><button v-if="picked" class="link" @click="selected=null">清除</button></div>
+        <div v-if="picked" class="picked"><b>{{picked.code}}</b><div><strong>{{room}} 区 · {{rooms[room]}}</strong><small>{{picked.window?'靠窗':'室内'}} · {{picked.power?'有电源':'无电源'}}</small></div></div>
+        <div v-else class="empty">{{mineHere?'该时段已有预约 '+mineHere.code:'请在座位图中选择空座'}}</div>
+        <button v-if="mineHere" class="primary" @click="openMine">查看我的预约<ico name="arrow"></ico></button>
+        <button v-else class="primary" :disabled="!picked||loading" @click="startBooking">确认预约 <ico name="arrow"></ico></button>
+      </div>
+    </aside>
+  </div>
+  <section v-if="cfg&&page==='mine'" class="panel history">
+    <div class="side-h"><h2>预约记录</h2><button class="link" @click="openHome">去选座 <ico name="arrow"></ico></button></div>
+    <div class="tabs"><button v-for="(t,i) of ['有效预约','历史记录']" :class="{active:tab===i}" @click="tab=i">{{t}} · {{listFor(i).length}}</button></div>
+    <p v-if="loading" class="loading">正在读取预约…</p>
+    <div v-else-if="!listFor(tab).length" class="no-records"><ico name="calendar"></ico><h3>{{tab?'还没有历史记录':'还没有有效预约'}}</h3><button class="link" @click="openHome">返回座位预约</button></div>
+    <div v-else v-for="b in listFor(tab)" :key="b.id" class="record">
+      <b>{{b.code}}</b><div><strong>{{b.date}}　{{slotText(b.slot)}}</strong><small>{{b.room}} 区 · {{rooms[b.room]}}　预约编号 #{{b.id}}</small></div>
+      <span :class="{live:!tab}">{{bookState[b.status]}}</span>
+      <button v-if="!tab" class="outline" @click="toCancel=b;show('cancel')">取消预约</button>
+    </div>
+  </section>
+</main>
+<footer class="wrap"><span>拾座 · 校园模拟项目，场馆和预约数据仅供本机演示</span><span v-if="cfg"><i></i>{{cfg.database}} <em>·</em> <a href="/api/seats" target="_blank" rel="noopener">查看座位 API <ico name="arrowUp"></ico></a></span></footer>
+
+<dialog ref="modal" @cancel.prevent="closeDialog" @click="backdrop">
+  <section class="dialog-body">
+    <button class="round exit" aria-label="关闭" @click="closeDialog"><ico name="x"></ico></button>
+    <template v-if="dialog==='auth'">
+      <h2>{{register?'注册新账号':'登录拾座'}}</h2>
+      <form @submit.prevent="auth(false)" :key="register">
+        <label>账号<input placeholder="3–24 位字母、数字或下划线" v-model.trim="form.username" required pattern="[a-zA-Z0-9_]{3,24}" autocomplete="username" maxlength="24"></label>
+        <label v-if="register">昵称<input placeholder="在个人中心显示的称呼" v-model.trim="form.nickname" maxlength="16" required autocomplete="nickname"></label>
+        <label>密码<input placeholder="请输入 8–64 位密码" v-model="form.password" type="password" minlength="8" maxlength="64" required :autocomplete="register?'new-password':'current-password'"></label>
+        <p v-if="warning" class="warn" role="alert">{{warning}}</p>
+        <button class="primary" type="submit" :disabled="busy">{{busy?'请稍候…':register?'注册并登录':'登录'}}</button>
+        <button v-if="cfg.demo&&!register" type="button" :disabled="busy" class="outline demo" @click="auth(true)">使用演示账号一键体验</button>
+        <button class="link switch" type="button" :disabled="busy" @click="register=!register;warning=''">{{register?'已有账号，去登录':'还没有账号？立即注册'}}</button>
+      </form>
+    </template>
+    <template v-if="dialog==='profile'&&user">
+      <h2>{{user.nickname}}</h2><p>当前账号　{{user.username}}</p>
+      <button class="primary" @click="openMine">我的预约</button><button class="outline demo" @click="logout" :disabled="busy">退出登录</button>
+    </template>
+    <template v-if="dialog==='confirm'&&picked">
+      <h2>确认预约信息</h2>
+      <div class="bill"><b>{{picked.code}} <span>{{room}} 区 · {{rooms[room]}}</span></b><p>{{date}}　{{slotText(slot)}}</p><small>{{picked.window?'靠窗':'室内'}} · {{picked.power?'有电源':'无电源'}}　｜　{{user?.nickname}}</small></div>
+      <p>同一时段仅可预约一个座位。需要换座时，请先在「我的预约」取消。</p>
+      <button class="primary" @click="book" :disabled="busy">{{busy?'正在提交…':'提交预约'}}</button>
+    </template>
+    <template v-if="dialog==='success'">
+      <div class="success"><ico name="check"></ico></div><h2>预约成功</h2>
+      <div class="bill"><b>{{receipt.code}} <span>{{receipt.room}} 区 · {{rooms[receipt.room]}}</span></b><p>{{receipt.date}}　{{slotText(receipt.slot)}}</p><small>预约编号 #{{receipt.id}}</small></div>
+      <button class="primary" @click="openMine">查看我的预约</button><button class="link switch" @click="closeDialog">继续选座</button>
+    </template>
+    <template v-if="dialog==='cancel'">
+      <h2>确认取消预约？</h2><p>{{toCancel.date}}　{{slotText(toCancel.slot)}}<br>取消后，座位 {{toCancel.code}} 将立即开放给其他同学。</p>
+      <div class="actions"><button @click="closeDialog" class="outline" :disabled="busy">保留预约</button><button class="primary danger" @click="cancelBooking" :disabled="busy">确认取消</button></div>
+    </template>
+    <p v-if="warning&&dialog!=='auth'" class="warn" role="alert">{{warning}}</p>
+  </section>
+</dialog>
+<div v-if="toast" role="status" class="toast">{{toast}}</div>
+</div>
+<noscript>请开启浏览器 JavaScript 后重新打开拾座。</noscript>
+</body>
+</html>
+
+
